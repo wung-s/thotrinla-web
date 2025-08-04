@@ -2,23 +2,20 @@ package main
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
-	"html/template"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/chi/middleware"
 )
 
-//go:embed templates/*
-var resources embed.FS
-
 //go:embed lyrics/*
 var lyricsFiles embed.FS
-
-var t = template.Must(template.ParseFS(resources, "templates/*"))
 
 func main() {
 	port := os.Getenv("PORT")
@@ -30,7 +27,7 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("ThotRinla Web API"))
+		w.Write([]byte("Thotrinla Web API"))
 	})
 
 	r.Get("/privacy-policy", func(w http.ResponseWriter, r *http.Request) {
@@ -57,7 +54,13 @@ func main() {
 			return
 		}
 
-		_, err = w.Write([]byte(lyrics))
+		bb, err := json.Marshal(lyrics)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		_, err = w.Write(bb)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
@@ -66,14 +69,60 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	r.Get("/songs", func(w http.ResponseWriter, r *http.Request) {
+		var allSongs []song
+		for i := 1; i <= 546; i++ {
+			song, err := getLyrics(i)
+			if err != nil {
+				log.Println("error in file", i, err)
+				if strings.Contains(err.Error(), "not exist") {
+					continue
+				}
+
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+
+			allSongs = append(allSongs, song)
+		}
+
+		bb, err := json.Marshal(allSongs)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		_, err = w.Write(bb)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+	})
+
 	http.ListenAndServe(fmt.Sprint(":", port), r)
 }
 
-func getLyrics(songNum int) (string, error) {
+type song struct {
+	Number int        `json:"number"`
+	Title  string     `json:"title"`
+	Author string     `json:"author"`
+	Verses [][]string `json:"verses"`
+	Chorus []string   `json:"chorus"`
+}
+
+func getLyrics(songNum int) (song, error) {
 	content, err := lyricsFiles.ReadFile(fmt.Sprintf("lyrics/%d.json", songNum))
 	if err != nil {
 		fmt.Println("Error reading embedded file:", err)
-		return "", err
+		return song{}, err
 	}
-	return string(content), nil
+
+	var output song
+	if err := json.Unmarshal(content, &output); err != nil {
+		return song{}, err
+	}
+	return output, nil
 }
