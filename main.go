@@ -4,10 +4,12 @@ import (
 	"embed"
 	"fmt"
 	"html/template"
-	"log"
 	"net/http"
 	"os"
 	"strconv"
+
+	"github.com/go-chi/chi"
+	"github.com/go-chi/chi/middleware"
 )
 
 //go:embed templates/*
@@ -25,7 +27,13 @@ func main() {
 
 	}
 
-	http.HandleFunc("/privacy-policy", func(w http.ResponseWriter, r *http.Request) {
+	r := chi.NewRouter()
+	r.Use(middleware.Logger)
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("ThotRinla Web API"))
+	})
+
+	r.Get("/privacy-policy", func(w http.ResponseWriter, r *http.Request) {
 		_, err := w.Write([]byte(`User as is: "¯\_(ツ)_/¯"`))
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
@@ -34,9 +42,8 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	// endpoint to accept song number and return lyrics
-	http.HandleFunc("GET /songs/{id}", func(w http.ResponseWriter, r *http.Request) {
-		songNum := r.PathValue("id")
+	r.Get("/songs/{id}", func(w http.ResponseWriter, r *http.Request) {
+		songNum := chi.URLParam(r, "id")
 
 		id, err := strconv.Atoi(songNum)
 		if err != nil {
@@ -59,16 +66,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		data := map[string]string{
-			"Region": os.Getenv("FLY_REGION"),
-		}
-
-		t.ExecuteTemplate(w, "index.html.tmpl", data)
-	})
-
-	log.Println("listening on", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	http.ListenAndServe(fmt.Sprint(":", port), r)
 }
 
 func getLyrics(songNum int) (string, error) {
