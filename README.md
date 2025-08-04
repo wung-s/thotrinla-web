@@ -1,6 +1,4 @@
-### Stock And Crypto Portfolio Tracker
-
-Uses [Alpha Vantage](https://www.alphavantage.co) to get stock prices
+### Thotrinla Web Information
 
 #### Set Up
 
@@ -30,4 +28,4 @@ $ flyctl deploy
 
 #### Resources
 
-- [Deployment](https://fly.io/docs/getting-started/golang/)
+-   [Deployment](https://fly.io/docs/getting-started/golang/)
