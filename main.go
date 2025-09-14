@@ -102,6 +102,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	log.Println("Starting server on port", port)
 	http.ListenAndServe(fmt.Sprint(":", port), r)
 }
 
