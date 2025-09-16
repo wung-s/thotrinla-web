@@ -39,6 +39,21 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	r.Post("/songs/{songID}/views", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+	})
+
+	r.Post("/songs/{songID}/favourites", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+	})
+
+	r.Delete("/songs/{songID}/favourites", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+	})
+
 	r.Get("/songs/version", func(w http.ResponseWriter, r *http.Request) {
 		version := struct {
 			Version string `json:"version"`
