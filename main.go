@@ -39,6 +39,29 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	r.Get("/songs/version", func(w http.ResponseWriter, r *http.Request) {
+		version := struct {
+			Version string `json:"version"`
+		}{
+			Version: "1",
+		}
+
+		bb, err := json.Marshal(version)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		_, err = w.Write(bb)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+	})
+
 	r.Get("/songs/{id}", func(w http.ResponseWriter, r *http.Request) {
 		songNum := chi.URLParam(r, "id")
 
