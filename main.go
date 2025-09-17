@@ -176,7 +176,7 @@ func main() {
 			w.WriteHeader(http.StatusOK)
 		})
 
-		r.Get("", func(w http.ResponseWriter, r *http.Request) {
+		r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 			var allSongs []song
 			for i := 1; i <= 546; i++ {
 				song, err := getLyrics(i)
