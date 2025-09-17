@@ -39,9 +39,21 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	r.Post("/songs/{songID}/views", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
+	r.Route("/views", func(r chi.Router) {
+		r.Post("/songs/{songID}", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+		})
+
+		r.Post("/preferences", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+		})
+
+		r.Post("/about", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+		})
 	})
 
 	r.Post("/songs/{songID}/favourites", func(w http.ResponseWriter, r *http.Request) {
