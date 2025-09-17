@@ -98,6 +98,18 @@ func main() {
 			w.WriteHeader(http.StatusOK)
 		})
 
+		r.Post("/favourites", func(w http.ResponseWriter, r *http.Request) {
+			var payload pageTrackingReq
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			log.Printf("%+v", payload)
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+		})
+
 		r.Post("/about", func(w http.ResponseWriter, r *http.Request) {
 			var payload pageTrackingReq
 			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
