@@ -30,6 +30,12 @@ func main() {
 		w.Write([]byte("Thotrinla Web API"))
 	})
 
+	type pageTrackingReq struct {
+		DeviceName         string `json:"deviceName"`
+		DeviceManufacturer string `json:"deviceManufacturer"`
+		DeviceModelName    string `json:"deviceModelName"`
+	}
+
 	r.Get("/privacy-policy", func(w http.ResponseWriter, r *http.Request) {
 		_, err := w.Write([]byte(`User as is: "¯\_(ツ)_/¯"`))
 		if err != nil {
@@ -41,16 +47,36 @@ func main() {
 
 	r.Route("/views", func(r chi.Router) {
 		r.Post("/songs/{songID}", func(w http.ResponseWriter, r *http.Request) {
+			var payload pageTrackingReq
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			log.Printf("%+v", payload)
+
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
 		})
 
 		r.Post("/theme", func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Content-Type", "application/json")
+			var payload pageTrackingReq
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			log.Printf("%+v", payload)
+
 			w.WriteHeader(http.StatusOK)
 		})
 
 		r.Post("/about", func(w http.ResponseWriter, r *http.Request) {
+			var payload pageTrackingReq
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			log.Printf("%+v", payload)
+
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
 		})
