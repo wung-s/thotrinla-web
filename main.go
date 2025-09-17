@@ -22,7 +22,6 @@ func Authenticate(key string) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		fn := func(w http.ResponseWriter, r *http.Request) {
 			tokenStr := r.Header.Get("x-token")
-			log.Println("token: ", tokenStr)
 			if tokenStr == "" || tokenStr != key {
 				w.WriteHeader(http.StatusUnauthorized)
 				return
