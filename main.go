@@ -45,7 +45,7 @@ func main() {
 			w.WriteHeader(http.StatusOK)
 		})
 
-		r.Post("/preferences", func(w http.ResponseWriter, r *http.Request) {
+		r.Post("/theme", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
 		})
