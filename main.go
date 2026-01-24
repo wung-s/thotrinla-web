@@ -138,7 +138,7 @@ func main() {
 			version := struct {
 				Version string `json:"version"`
 			}{
-				Version: "1",
+				Version: "2",
 			}
 
 			bb, err := json.Marshal(version)
