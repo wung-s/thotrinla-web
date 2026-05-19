@@ -8,7 +8,7 @@ primary_region = 'hkg'
 
 [build]
   [build.args]
-    GO_VERSION = '1.21.5'
+    GO_VERSION = '1.24'
 
 [env]
   PORT = '8080'

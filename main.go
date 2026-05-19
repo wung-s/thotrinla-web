@@ -112,7 +112,7 @@ func main() {
 		log.Fatal("API_KEY is not set")
 	}
 
-	r.Get("/privacy-policy", func(w http.ResponseWriter, r *http.Request) {
+	r.Get("/privacy", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		if _, err := w.Write(privacyPolicyHTML); err != nil {
 			log.Printf("write privacy policy: %v", err)
