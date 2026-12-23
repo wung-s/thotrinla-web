@@ -1,4 +1,2 @@
-# flyctl launch added from .gitignore
 **/.vscode/launch.json
 **/.env
-fly.toml
